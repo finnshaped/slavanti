@@ -4,15 +4,16 @@
 @media(max-width:1180px){aside,i{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid article{grid-column:span 1}}
 @media(max-width:760px){header{flex-wrap:wrap;gap:0;padding-top:12px}nav{width:100%}nav button{padding:15px 10px}.grid{display:flex;flex-direction:column}h1{font-size:18px}.row{gap:6px}.end{margin-left:0}article{max-width:100%}form{display:flex;flex-direction:column}}
 </style>
-<header><img src="slavanti.svg" alt="Slavanti" width="132" style="border-radius:4px"><nav id=menu></nav><aside>Alan Taylor<small>Service Desk Manager</small></aside><i>AT</i></header>
+<header><img src="slavanti.svg" alt="Slavanti" width="132" style="border-radius:4px"><nav id=menu></nav><aside>UniHelp<small>Service Desk Manager</small></aside><i>UH</i></header>
 <section><h1 id=title></h1><button onclick="go('My work')" id=mine>My work</button><button class=primary onclick="edit()">＋ New ticket</button></section>
 <main id=app></main><footer>Demo workspace · Sample data only · Changes are saved in this browser</footer>
 <dialog id=modal><form id=editor></form></dialog>
 <script>
-const types=['Incident','Service request','Problem'],states=['New','In progress','Pending','Resolved','Closed'],owners=['Unassigned','Alan Taylor','Evelyn Swift','Ed Trout','Bryce Morris'],services=['Desktop','Network','Email','Applications','Access'],priorities=['P1 Critical','P2 High','P3 Medium','P4 Low'],key='slavanti-v1'
+const types=['Incident','Service request','Problem'],states=['New','In progress','Pending','Resolved','Closed'],owners=['Unassigned','UniHelp','Evelyn Swift','Ed Trout','Bryce Morris'],services=['Desktop','Network','Email','Applications','Access'],priorities=['P1 Critical','P2 High','P3 Medium','P4 Low'],key='slavanti-v1'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 let tickets=JSON.parse(localStorage.getItem(key))||['VPN disconnects during calls','New starter laptop setup','Recurring email delivery delays','Unable to open finance portal','Shared mailbox access','Monitor flickers after sleep','Office Wi-Fi unavailable','Install design software','Repeated account lockouts','Calendar sync failed','Replace docking station','Printer queue stalled'].map((subject,j)=>({id:1042-j,subject,type:types[[0,1,2,0,1,0,0,1,2,0,1,0][j]],status:states[[1,0,2,0,1,3,1,2,1,4,3,0][j]],priority:priorities[[1,2,1,1,2,3,0,2,2,3,3,2][j]],owner:owners[[1,0,3,0,2,1,4,3,1,2,4,0][j]],service:services[[1,0,2,3,4,0,1,3,4,2,0,0][j]],requester:['Sam Lee','Mia Chen','Jordan Hall','Alex Dean'][j%4],description:subject,notes:''}))
 let page='Home',search='',filter='',months=12
+for(const ticket of tickets) if(ticket.owner==="Alan Taylor") ticket.owner=owners[1]
 function opts(list,val){return list.map(x=>'<option '+(x===val?'selected':'')+'>'+x+'</option>').join('')}
 function go(x){page=x;filter=search='';render()}
 function table(cols,rows){return '<table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
@@ -28,7 +29,7 @@ else{s+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="2.4" points=
 a.forEach((v,j)=>{let m='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[12-months+j];s+='<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4" fill="'+colors[i]+'" stroke="white"><title>'+c+' · '+m+' '+v+'</title></circle>'+(i?'':'<text x="'+x(j)+'" y="235">'+m+'</text>')})}})
 return s+'</svg>'}
 function dashboard(){
-let groups=[['Service',...services.slice(0,3)],['Owner team','Support','Network','Apps'],['Owner','Taylor','Swift','Trout']]
+let groups=[['Service',...services.slice(0,3)],['Owner team','Support','Network','Apps'],['Owner','UniHelp','Swift','Trout']]
 let scores=groups.map((g,k)=>cats.map((c,i)=>[c,...g.slice(1).map((_,j)=>avg(data[i].slice(-months).map((v,t)=>Math.min(5,v+.26*Math.sin(i+2*j+k+t*.2)))))]))
 return '<div class=grid>'+card('Customer satisfaction rating',chart(false),true)+card('Customer satisfaction over time',chart(true),true)+groups.map((g,k)=>card('Survey average score by '+g[0],table(['Category',...g.slice(1)],scores[k]))).join('')+groups.map((g,k)=>card('Survey results by '+g[0],table([g[0],'Surveys','Average'],g.slice(1).map((x,j)=>[x,[8,6,5][j]*months,avg(scores[k].map(r=>+r[j+1]))])))).join('')+'</div>'}
 function render(){
@@ -36,7 +37,7 @@ menu.innerHTML=['Home','Incident','Service request','Problem','CI assets','FAQ',
 title.textContent=page==='Home'?'Service desk dashboard':page
 mine.textContent='My work ('+tickets.filter(t=>t.owner===owners[1]&&states.indexOf(t.status)<3).length+')'
 if(page==='CI assets')return inventory()
-if(['FAQ','Announcements'].includes(page)){app.innerHTML='<article>'+(page==='FAQ'?[['How do I log a ticket?','Select New ticket, choose a type and enter the requester and summary. Save to get a ticket number.'],['Which type should I use?','Use Incident for an interruption, Service request for a standard fulfillment task and Problem for an underlying cause.'],['Where are my tickets?','My work shows open tickets assigned to Alan Taylor. All tickets includes closed records. This demo uses local browser storage only.']]:[['Service desk training workspace','Use fictional ticket details only. Changes stay in your browser.'],['Network maintenance · Sample notice','The office VPN may briefly disconnect during Sunday maintenance from 02:00 to 03:00 UTC.']]).map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</article>';return}
+if(['FAQ','Announcements'].includes(page)){app.innerHTML='<article>'+(page==='FAQ'?[['How do I log a ticket?','Select New ticket, choose a type and enter the requester and summary. Save to get a ticket number.'],['Which type should I use?','Use Incident for an interruption, Service request for a standard fulfillment task and Problem for an underlying cause.'],['Where are my tickets?','My work shows open tickets assigned to UniHelp. All tickets includes closed records. This demo uses local browser storage only.']]:[['Service desk training workspace','Use fictional ticket details only. Changes stay in your browser.'],['Network maintenance · Sample notice','The office VPN may briefly disconnect during Sunday maintenance from 02:00 to 03:00 UTC.']]).map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</article>';return}
 let home=page==='Home'
 app.innerHTML='<div class=row>'+['Home','All tickets','My work'].map(x=>'<button class="'+(page===x?'active':'')+'" onclick="go(\''+x+'\')">'+(x==='Home'?'Customer satisfaction':x)+'</button>').join('')+(home?'<select aria-label="Survey period" class=end onchange="months=parseInt(this.value);render()">'+opts(['12 months · 2025','6 months · Jul–Dec 2025','3 months · Oct–Dec 2025'],['12 months · 2025','6 months · Jul–Dec 2025','3 months · Oct–Dec 2025'].find(x=>parseInt(x)===months))+'</select>':'<input class=end type=search placeholder="Search tickets" oninput="search=this.value;rows()"><select aria-label="Status filter" onchange="filter=this.selectedIndex?this.value:\'\';rows()">'+opts(['All statuses',...states],filter)+'</select>')+'</div>'+(home?dashboard():'<article id=list></article>')
 if(!home){app.querySelector('input').value=search;rows()}}
